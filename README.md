@@ -1,0 +1,93 @@
+# robo_chat
+
+robo_chat is a thin, agnostic bridge between a chat application and an agent. It translates, routes, and relays 1:1 text messages between the two sides while storing per-chat conversation context in PostgreSQL, keyed by a chat identifier.
+
+The layer is designed to be agnostic: chat-specific and agent-specific handling lives in swappable **adapters** behind fixed interfaces, so new chat applications and agents can be added later without touching the core relay.
+
+## Message flow
+
+```text
+user ──► chat app ──► chat adapter ──► core relay ──► agent adapter ──► agent
+                        (normalizes)      │  ▲                        (invokes)
+                                          ▼  │
+                                     context store (PostgreSQL)
+                                          │
+   user ◄── chat app ◄── chat adapter ◄──┘ (reply, same conversation)
+```
+
+1. A user sends a text message in the chat app.
+2. The chat adapter normalizes it into the canonical internal message format and hands it to the core relay.
+3. The relay loads the stored context window (default: the most recent 20 messages) for that chat and sends the window plus the new message to the agent adapter.
+4. The agent adapter invokes the agent (single non-streaming call) and returns the reply text.
+5. The relay posts the reply back to the originating conversation via the chat adapter and stores both messages in the context database.
+6. Every relay round trip is logged with a shared correlation identifier (direction + outcome); secrets and personal message content are never logged.
+
+## Prerequisites
+
+- Python 3.12+
+- Docker + Docker Compose (for the database only — the application runs on the host)
+- A Slack app with Socket Mode enabled (reference chat adapter): app-level token with the `connections:write` scope, bot token with the `chat:write`, `im:history`, and `im:read` scopes, subscribed to the `message.im` bot event (1:1 direct messages)
+- A DeepSeek API key (reference agent adapter)
+
+## Setup
+
+```sh
+cp .env.example .env        # then fill in the values
+docker compose up -d        # start PostgreSQL 16; wait for the healthcheck
+python3 -m pip install -e ".[dev]"
+```
+
+Apply the database schema once via the init command (see `src/robo_chat/context/` — provided in the Foundational phase).
+
+Run the service:
+
+```sh
+robo-chat run
+```
+
+## Configuration
+
+All configuration comes from environment variables (never hard-coded):
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `DATABASE_URL` | `postgresql+asyncpg://robo_chat:robo_chat@localhost:5432/robo_chat` | PostgreSQL connection string |
+| `SLACK_APP_TOKEN` | — | Slack app-level token (`xapp-...`) for Socket Mode |
+| `SLACK_BOT_TOKEN` | — | Slack bot token (`xoxb-...`) for reading/replying in DMs |
+| `DEEPSEEK_API_KEY` | — | DeepSeek API key (Bearer auth) |
+| `CONTEXT_WINDOW` | `20` | Number of most recent messages sent with each agent request |
+| `AGENT_TIMEOUT_SECONDS` | `60` | Timeout for each agent request |
+| `MAX_MESSAGE_LENGTH` | `4000` | Maximum accepted message length (inbound and agent replies) |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | `robo_chat` | Used by `docker-compose.yml` only |
+
+## Quality gates
+
+A phase is considered done only when all of these pass:
+
+```sh
+pytest                       # unit + contract + integration + e2e suites
+bash scripts/check-coverage.sh   # line coverage >= 90%, branch coverage >= 80%
+ruff check .                 # lint gate
+ruff format --check .        # format gate
+```
+
+## Project structure
+
+```text
+src/robo_chat/
+├── core/          # canonical message, relay orchestration, observability
+├── ports/         # ChatAdapter / AgentAdapter / ContextStore interfaces
+├── adapters/      # reference implementations: chat/slack.py, agent/deepseek.py
+├── context/       # PostgreSQL-backed conversation context store
+└── config.py      # environment configuration (validated at startup)
+tests/
+├── unit/          # unit tests with fakes (no network)
+├── contract/      # boundary contract tests
+├── integration/   # component-pair tests (chat↔core, core↔context, core↔agent)
+└── e2e/           # full-loop test with test doubles + real database
+```
+
+## Documentation
+
+- Feature specification and design artifacts: `specs/001-chat-agent-agnostic-bridge/`
+- Validation guide: `specs/001-chat-agent-agnostic-bridge/quickstart.md`

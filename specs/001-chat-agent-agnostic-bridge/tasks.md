@@ -24,9 +24,9 @@
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create Python 3.12 package skeleton with `pyproject.toml` at repository root: package `robo_chat` (src layout), dependencies `slack_sdk`, `httpx`, `sqlalchemy[asyncio]`, `asyncpg`; dev dependencies `pytest`, `pytest-asyncio`, `pytest-cov`, `ruff`; configure Ruff lint/format rules and pytest+coverage settings enforcing line coverage ≥90% and branch coverage ≥80%
-- [ ] T002 [P] Create `docker-compose.yml` at repository root with a single `postgres:16` service (healthcheck, named volume, `POSTGRES_*` env from `.env`) and create `.env.example` documenting `SLACK_APP_TOKEN`, `SLACK_BOT_TOKEN`, `DEEPSEEK_API_KEY`, `DATABASE_URL`, `CONTEXT_WINDOW` (default 20), `AGENT_TIMEOUT_SECONDS`, `MAX_MESSAGE_LENGTH` (default 4000)
-- [ ] T003 [P] Create `README.md` at repository root documenting setup, configuration options, and the chat → robo_chat → agent → chat message flow (constitution II: user-facing behavior documented)
+- [X] T001 Create Python 3.12 package skeleton with `pyproject.toml` at repository root: package `robo_chat` (src layout), dependencies `slack_sdk`, `httpx`, `sqlalchemy[asyncio]`, `asyncpg`; dev dependencies `pytest`, `pytest-asyncio`, `pytest-cov`, `ruff`; configure Ruff lint/format rules and pytest+coverage settings enforcing line coverage ≥90% and branch coverage ≥80%
+- [X] T002 [P] Create `docker-compose.yml` at repository root with a single `postgres:16` service (healthcheck, named volume, `POSTGRES_*` env from `.env`) and create `.env.example` documenting `SLACK_APP_TOKEN`, `SLACK_BOT_TOKEN`, `DEEPSEEK_API_KEY`, `DATABASE_URL`, `CONTEXT_WINDOW` (default 20), `AGENT_TIMEOUT_SECONDS`, `MAX_MESSAGE_LENGTH` (default 4000)
+- [X] T003 [P] Create `README.md` at repository root documenting setup, configuration options, and the chat → robo_chat → agent → chat message flow (constitution II: user-facing behavior documented)
 
 **Checkpoint**: Setup ready. Gate: `ruff check .` and `ruff format --check .` pass on created files.
 
