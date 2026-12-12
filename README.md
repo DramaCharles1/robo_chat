@@ -117,6 +117,19 @@ separate features without touching the core relay.
    (unit/contract/integration/e2e) uses vendor-independent fakes and must
    remain untouched — new adapters must pass it unchanged.
 
+### Adding a new agent adapter
+
+1. Implement the `AgentAdapter` port — `request(messages, timeout_seconds) -> str`
+   returning the reply text and raising `AgentError`/`AgentTimeoutError` on
+   failure (see `specs/001-chat-agent-agnostic-bridge/contracts/agent-adapter.md`).
+   Never log tokens or message content.
+2. Place the implementation in `src/robo_chat/adapters/agent/`.
+3. Wire it into `src/robo_chat/cli.py` (`_run`) and document any new
+   environment variables in `.env.example`.
+4. Add unit tests with the platform SDK mocked, following the pattern in
+   `tests/unit/test_deepseek_adapter.py`. The general relay suite must pass
+   unchanged.
+
 ## Documentation
 
 - Feature specification and design artifacts: `specs/001-chat-agent-agnostic-bridge/`
