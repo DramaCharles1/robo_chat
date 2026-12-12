@@ -35,15 +35,26 @@ user ──► chat app ──► chat adapter ──► core relay ──► ag
 cp .env.example .env        # then fill in the values
 docker compose up -d        # start PostgreSQL 16; wait for the healthcheck
 python3 -m pip install -e ".[dev]"
+robo-chat init-db           # create the database schema (one-time)
 ```
-
-Apply the database schema once via the init command (see `src/robo_chat/context/` — provided in the Foundational phase).
 
 Run the service:
 
 ```sh
 robo-chat run
 ```
+
+### Slack app setup (reference chat adapter)
+
+1. Create a Slack app at api.slack.com and enable **Socket Mode** (Settings → Socket Mode).
+2. Add an **App-Level Token** with the `connections:write` scope — this is `SLACK_APP_TOKEN` (`xapp-...`).
+3. Add **bot token scopes**: `chat:write`, `im:history`, `im:read` — the bot token is `SLACK_BOT_TOKEN` (`xoxb-...`).
+4. Under **Event Subscriptions**, enable events and subscribe to the bot event `message.im` (1:1 direct messages — the v1 scope).
+5. Install the app to your workspace and DM the bot to start a conversation.
+
+### DeepSeek setup (reference agent adapter)
+
+Create an API key at platform.deepseek.com and set it as `DEEPSEEK_API_KEY`. The adapter calls `https://api.deepseek.com/chat/completions` (OpenAI-compatible) with model `deepseek-flash`, non-streaming.
 
 ## Configuration
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Literal
+from uuid import uuid4
 
 Role = Literal["user", "agent"]
 
@@ -54,3 +55,25 @@ class Message:
             raise MessageValidationError(
                 f"text must be at most {MAX_MESSAGE_LENGTH} characters, got {len(self.text)}"
             )
+
+
+def make_message(
+    *,
+    chat_id: str,
+    role: Role,
+    text: str,
+    correlation_id: str | None = None,
+    timestamp: datetime | None = None,
+) -> Message:
+    """Build a canonical Message, generating a correlation id when omitted.
+
+    Used by chat adapters to normalize platform messages into the canonical
+    internal representation (FR-005).
+    """
+    return Message(
+        correlation_id=correlation_id or uuid4().hex,
+        chat_id=chat_id,
+        role=role,
+        text=text,
+        timestamp=timestamp or datetime.now(UTC),
+    )

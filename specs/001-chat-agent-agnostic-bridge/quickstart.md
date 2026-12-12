@@ -14,7 +14,7 @@
 1. `cp .env.example .env` and fill `SLACK_APP_TOKEN`, `SLACK_BOT_TOKEN`, `DEEPSEEK_API_KEY`, `DATABASE_URL`, plus optional `CONTEXT_WINDOW` (default 20) and `AGENT_TIMEOUT_SECONDS`.
 2. `docker compose up -d` — starts PostgreSQL 16; wait until the healthcheck reports healthy.
 3. `pip install -e ".[dev]"`.
-4. Apply the database schema once (one-time init command, see `tasks.md`).
+4. Apply the database schema once: `robo-chat init-db`.
 
 ## Validation commands (quality gates)
 
