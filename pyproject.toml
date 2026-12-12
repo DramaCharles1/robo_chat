@@ -41,6 +41,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 addopts = "--cov=robo_chat --cov-branch --cov-report=term-missing --cov-report=json --cov-fail-under=90"
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
 branch = true
