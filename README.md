@@ -98,6 +98,25 @@ tests/
 └── e2e/           # full-loop test with test doubles + real database
 ```
 
+## Extending robo_chat
+
+robo_chat is designed so new chat applications and agents can be added as
+separate features without touching the core relay.
+
+### Adding a new chat adapter
+
+1. Implement the `ChatAdapter` port — `start(handler)`, `stop()`, and
+   `send_reply(chat_id, text)` — and normalize inbound platform messages into
+   the canonical `Message` via `robo_chat.core.message.make_message` (see
+   `specs/001-chat-agent-agnostic-bridge/contracts/chat-adapter.md`).
+2. Place the implementation in `src/robo_chat/adapters/chat/`.
+3. Wire it into `src/robo_chat/cli.py` (`_run`) and document any new
+   environment variables in `.env.example`.
+4. Add unit tests with the platform SDK mocked, following the pattern in
+   `tests/unit/test_slack_adapter.py`. The general relay suite
+   (unit/contract/integration/e2e) uses vendor-independent fakes and must
+   remain untouched — new adapters must pass it unchanged.
+
 ## Documentation
 
 - Feature specification and design artifacts: `specs/001-chat-agent-agnostic-bridge/`

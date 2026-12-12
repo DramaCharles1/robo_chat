@@ -83,13 +83,13 @@
 
 **Independent Test**: Run the full suite with chat fake B substituted for chat fake A — core, agent adapter, and context store tests all pass unchanged.
 
-### Tests for User Story 2 (write first — must FAIL before implementation) ⚠️
+### Tests for User Story 2 (regression/contract tests for swap confinement)
 
-- [ ] T023 [P] [US2] Write contract test for chat swap in `tests/contract/test_chat_swap.py`: two different fake chat adapters (A and B) both complete a relay round trip against the same core + agent fake + context store, with all chat-specific differences confined to the adapter implementations
+- [X] T023 [P] [US2] Write contract test for chat swap in `tests/contract/test_chat_swap.py`: two different fake chat adapters (A and B) both complete a relay round trip against the same core + agent fake + context store, with all chat-specific differences confined to the adapter implementations
 
 ### Implementation for User Story 2
 
-- [ ] T024 [US2] Document how to add a new chat adapter in `README.md`: the ChatAdapter port obligations from `contracts/chat-adapter.md`, where to place the new adapter (`src/robo_chat/adapters/chat/`), and how it is selected via configuration (constitution II)
+- [X] T024 [US2] Document how to add a new chat adapter in `README.md`: the ChatAdapter port obligations from `contracts/chat-adapter.md`, where to place the new adapter (`src/robo_chat/adapters/chat/`), and how it is selected via configuration (constitution II)
 
 **Checkpoint**: US1 + US2 both work independently. Gate: `pytest tests/contract/test_chat_swap.py` plus full suite, coverage, and Ruff all pass.
 
