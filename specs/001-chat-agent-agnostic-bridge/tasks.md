@@ -119,13 +119,13 @@
 
 **Independent Test**: Send one message through the E2E test and confirm the log records for both legs share one correlation id with direction and outcome, and contain no sensitive content.
 
-### Tests for User Story 4 (write first — must FAIL before implementation) ⚠️
+### Tests for User Story 4 (traceability regression tests)
 
-- [ ] T027 [P] [US4] Write unit tests for traceability in `tests/unit/test_traceability.py`: both legs of a round trip carry the same `correlation_id` with direction and outcome fields; error outcomes are recorded too; redaction strips tokens/secrets/personal content from every record
+- [X] T027 [P] [US4] Write unit tests for traceability in `tests/unit/test_traceability.py`: both legs of a round trip carry the same `correlation_id` with direction and outcome fields; error outcomes are recorded too; redaction strips tokens/secrets/personal content from every record
 
 ### Implementation for User Story 4
 
-- [ ] T028 [US4] Close any observability gaps in `src/robo_chat/core/observability.py` and `src/robo_chat/core/relay.py`: every relay outcome (success, agent error, timeout, database unavailable) must emit structured records for both legs per FR-009
+- [X] T028 [US4] Close any observability gaps in `src/robo_chat/core/observability.py` and `src/robo_chat/core/relay.py`: every relay outcome (success, agent error, timeout, database unavailable) must emit structured records for both legs per FR-009
 
 **Checkpoint**: All four user stories functional. Gate: full suite, coverage, and Ruff all pass.
 

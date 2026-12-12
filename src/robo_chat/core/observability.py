@@ -91,11 +91,13 @@ def log_relay_event(
     direction: Direction,
     outcome: Outcome,
     chat_id: str | None = None,
+    error_type: str | None = None,
 ) -> None:
     """Emit one structured record for a relay leg (FR-009).
 
     Deliberately accepts metadata only; message text cannot be logged
-    through this interface (FR-010).
+    through this interface (FR-010). ``error_type`` records the exception
+    class name (never the message, which may contain sensitive data).
     """
     fields: dict[str, Any] = {
         "correlation_id": correlation_id,
@@ -104,4 +106,6 @@ def log_relay_event(
     }
     if chat_id is not None:
         fields["chat_id"] = chat_id
+    if error_type is not None:
+        fields["error_type"] = error_type
     logger.info("relay event", extra={"json_fields": fields})

@@ -182,13 +182,14 @@ class Relay:
         """Deliver a reply; chat-side failures are surfaced, never swallowed (FR-007)."""
         try:
             await self._chat.send_reply(chat_id, text)
-        except Exception:
+        except Exception as exc:
             log_relay_event(
                 self._logger,
                 correlation_id=correlation_id,
                 direction="to-chat",
                 outcome="chat-error",
                 chat_id=chat_id,
+                error_type=type(exc).__name__,
             )
             raise
 
